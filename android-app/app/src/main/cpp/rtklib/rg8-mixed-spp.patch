@@ -1,0 +1,78 @@
+--- a/pntpos.c
++++ b/pntpos.c
+@@ -140,7 +140,7 @@
+         }
+         else if (sys==SYS_GAL) { /* E1-E5b, E1-E5a */
+             gamma=f2==1?SQR(FREQL1/FREQE5b):SQR(FREQL1/FREQL5);
+-            if (f2==1&&getseleph(SYS_GAL)) { /* F/NAV */
++            if (f2==1&&getseleph(SYS_GAL)==2) { /* F/NAV; 1 is I/NAV */
+                 P2-=gettgd(sat,nav,0)-gettgd(sat,nav,1); /* BGD_E5aE5b */
+             }
+             return (P2-gamma*P1)/(1.0-gamma);
+@@ -171,7 +171,7 @@
+             return P1-b1/(gamma-1.0);
+         }
+         else if (sys==SYS_GAL) { /* E1 */
+-            if (getseleph(SYS_GAL)) b1=gettgd(sat,nav,0); /* BGD_E1E5a */
++            if (getseleph(SYS_GAL)==2) b1=gettgd(sat,nav,0); /* F/NAV BGD_E1E5a */
+             else                    b1=gettgd(sat,nav,1); /* BGD_E1E5b */
+             return P1-b1;
+         }
+@@ -381,7 +381,7 @@
+     vv=dot(v,v,nv);
+     if (nv>nx&&vv>chisqr[nv-nx-1]) {
+         sprintf(msg,"Warning: large chi-square error nv=%d vv=%.1f cs=%.1f",nv,vv,chisqr[nv-nx-1]);
+-        /* return 0; */ /* threshold too strict for all use cases, report error but continue on */
++        return 0; /* RG8: fail residual validation so RAIM may test exclusion. */
+     }
+     /* large GDOP check */
+     for (i=ns=0;i<n;i++) {
+@@ -498,17 +498,27 @@
+             svh_e[k++]=svh[j];
+         }
+         /* estimate receiver position without a satellite */
++        msg_e[0]='\0'; /* RG8: no stale/uninitialized diagnostic on successful trial. */
+         if (!estpos(obs_e,n-1,rs_e,dts_e,vare_e,svh_e,nav,opt,&sol_e,azel_e,
+                     vsat_e,resp_e,msg_e)) {
+             trace(3,"raim_fde: exsat=%2d (%s)\n",obs[i].sat,msg);
+             continue;
+         }
++        int system_mask=0,systems=0;
+         for (j=nvsat=0,rms_e=0.0;j<n-1;j++) {
+             if (!vsat_e[j]) continue;
+             rms_e+=SQR(resp_e[j]);
++            int sys=satsys(obs_e[j].sat,NULL);
++#ifndef QZSDT
++            if(sys==SYS_QZS)sys=SYS_GPS;
++#endif
++            if(sys==SYS_SBS)sys=SYS_GPS;
++            system_mask|=sys;
+             nvsat++;
+         }
+-        if (nvsat<5) {
++        for(int bits=system_mask;bits;bits>>=1)systems+=bits&1;
++        /* RG8: one redundant range beyond XYZ plus each active clock bias. */
++        if (nvsat<4+systems) {
+             trace(3,"raim_fde: exsat=%2d lack of satellites nvsat=%2d\n",
+                   obs[i].sat,nvsat);
+             continue;
+@@ -582,6 +592,9 @@
+         
+         /* Std of range rate error (m/s) */
+         sig=(err<=0.0)?1.0:err*CLIGHT/freq;
++        /* RG8: independent reported Doppler uncertainty adds to the base model.
++         * This weights velocity only; estpos uses Pstd for position. */
++        if (obs[i].Dstd[0]>0.0f) sig=hypot(sig,obs[i].Dstd[0]*CLIGHT/freq);
+         
+         /* range rate residual (m/s) */
+         v[nv]=(-obs[i].D[0]*CLIGHT/freq-(rate+x[3]-CLIGHT*dts[1+i*2]))/sig;
+--- a/rtklib.h
++++ b/rtklib.h
+@@ -598,6 +598,7 @@
+     float SNR[NFREQ+NEXOBS]; /* signal strength (dBHz) */
+     float Lstd[NFREQ+NEXOBS]; /* stdev of carrier phase (cycles)  */
+     float Pstd[NFREQ+NEXOBS]; /* stdev of pseudorange (meters) */
++    float Dstd[NFREQ+NEXOBS]; /* RG8: reported Doppler sigma (Hz), 0 absent */
+ 
+     int timevalid;      /* time is valid (Valid GNSS fix) for time mark */
+     gtime_t eventime;   /* time of event (GPST) */

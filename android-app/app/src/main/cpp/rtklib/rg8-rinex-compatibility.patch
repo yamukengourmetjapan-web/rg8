@@ -1,0 +1,46 @@
+--- a/rinex.c
++++ b/rinex.c
+@@ -846,6 +846,7 @@
+         obs->D[i]=obs->SNR[i]=0.0;
+         obs->LLI[i]=obs->code[i]=0;
+         obs->Lstd[i]=obs->Pstd[i]=0.0;
++        obs->Dstd[i]=0.0f; /* RG8: RINEX has no added Android Doppler sigma. */
+     }
+     /* assign position in observation data */
+     for (i=n=m=q=0;i<ind->n;i++) {
+@@ -1229,7 +1230,12 @@
+         eph->toes=     data[11];      /* Toe (s) in GPS week */
+         eph->week=(int)data[21];      /* GPS week */
+         eph->toe=adjweek(gpst2time(eph->week,data[11]),toc);
+-        eph->ttr=adjweek(gpst2time(eph->week,data[27]),toc);
++        /* RG8: RINEX 3.05 A6 unknown transmission time, including the BNC
++         * sentinel. Preserve missingness before any time_t conversion. */
++        if (sys==SYS_GPS&&(data[27]==999999999.999||data[27]==999900000.0)) {
++            eph->ttr=(gtime_t){0};
++        }
++        else eph->ttr=adjweek(gpst2time(eph->week,data[27]),toc);
+ 
+         eph->code=(int)data[20];      /* GPS: codes on L2 ch */
+         eph->svh =(int)data[24];      /* SV health */
+@@ -1249,7 +1255,9 @@
+         eph->toes=     data[11];      /* Toe (s) in Galileo week */
+         eph->week=(int)data[21];      /* Galileo week = GPS week */
+         eph->toe=adjweek(gpst2time(eph->week,data[11]),toc);
+-        eph->ttr=adjweek(gpst2time(eph->week,data[27]),toc);
++        /* RG8: same explicit unknown-TTR convention as GPS, without inventing time. */
++        if (data[27]==999999999.999||data[27]==999900000.0) eph->ttr=(gtime_t){0};
++        else eph->ttr=adjweek(gpst2time(eph->week,data[27]),toc);
+ 
+         eph->code=(int)data[20];      /* data sources */
+                                       /* bit 0 set: I/NAV E1-B */
+@@ -2051,7 +2059,9 @@
+     }
+     /* read RINEX NAV data */
+     switch (rnx->type) {
+-        case 'N': sys=SYS_NONE; break;
++        /* RG8: retain the RINEX 2 header's GPS system. RINEX 3 mixed NAV
++         * resolves each record's system inside readrnxnavb(). */
++        case 'N': sys=rnx->sys; break;
+         case 'G': sys=SYS_GLO ; break;
+         case 'H': sys=SYS_SBS ; break;
+         case 'L': sys=SYS_GAL ; break; /* extension */

@@ -1,0 +1,58 @@
+{
+  "repository": "https://github.com/rtklibexplorer/RTKLIB",
+  "version": "EX 2.5.1",
+  "sourceFiles": [
+    {
+      "sha256": "3ff70282f5df82ab2f271abbfd2a9ddde069f00f7545660d6947f95f56ef281a",
+      "file": "ephemeris.c"
+    },
+    {
+      "sha256": "b33af035739078b8aa5a2d41d82d697f7a923ada1a1a807e0daa2bf366bedb81",
+      "file": "geoid.c"
+    },
+    {
+      "sha256": "ec5b5f716e98d46987f8f9044ee36b7e17d7c438ac8df24fde504812a213cc2a",
+      "file": "ionex.c"
+    },
+    {
+      "sha256": "219747832d49ee958457b2934080ab8d94bd9d8e45fcb1c36f89776fd2c5ed8a",
+      "file": "LICENSE.txt"
+    },
+    {
+      "sha256": "a3458b7e8eaeb1bea6f58f2d15b84d9eac247f1ca3ed9d984ac939e34ab3c35a",
+      "file": "pntpos.c",
+      "upstreamSha256": "fdfce7425566fbc90bf0b39ce1aec6d85172922b014d63eac5e582bde849712f",
+      "localPatch": "rg8-mixed-spp.patch"
+    },
+    {
+      "sha256": "84dc7dc6be91890e71070be44870ce72e7b6c4fad846c008a9b86be54f5f0123",
+      "file": "preceph.c"
+    },
+    {
+      "sha256": "0c3875135961de3a5d852b3810efc689e1bab28934ec0a0070b3107e1a5a26df",
+      "file": "rcvraw.c"
+    },
+    {
+      "sha256": "ca50ae21562b311c4f675d35c54e91ab0ecd2e47dc3e508d1ba5f9565b03003a",
+      "file": "rtkcmn.c"
+    },
+    {
+      "sha256": "6ba79e08ecea1d9f85ab8776707d067495e663aa51601f02f0bd8ae8755ee61c",
+      "file": "rtklib.h",
+      "upstreamSha256": "0e2bef384f7fd2d82eb6069e917ac6cfe3864a1786a2d1a61a366d1fffe4c595",
+      "localPatch": "rg8-mixed-spp.patch"
+    },
+    {
+      "sha256": "75eabf57e89868f23d7afdb3acbc82d70032aac61c869eec280c23e9a1b51de4",
+      "file": "sbas.c"
+    },
+    {
+      "sha256": "38495091c6b2ddccd3786dd71200e8958b9ae1413aed60b53a64135ef6b1fcf2",
+      "file": "rinex.c",
+      "upstreamSha256": "9bf6471cd57bd515f671e7f92e5ba4a44b1efcd76ceaa03841e858c5a3e12cb7",
+      "localPatch": "rg8-rinex-compatibility.patch"
+    }
+  ],
+  "commit": "755e6379ae600e71980b6b20d846d6d35ca8a1aa",
+  "localPatchReason": "RINEX2 streaming header system; GPS/Galileo explicit unknown TTR remains missing; initialize local Doppler sigma; Galileo I/NAV E1/E5b BGD selection; additive reported Doppler variance; strict chi-square failure invokes RAIM with active-system redundancy and cleared trial message. Pseudorange weighting uses existing upstream Pstd in meters with err[7]=1."
+}
