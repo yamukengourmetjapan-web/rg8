@@ -1,0 +1,92 @@
+{
+  "provenance": "GSI Japan station0759, Trimble5700, GPS epoch2005-04-02T00:00:00; archived receiver fixture, not smartphone or field RG8 truth.",
+  "source_url": "https://github.com/rtklibexplorer/RTKLIB/tree/755e6379ae600e71980b6b20d846d6d35ca8a1aa/test/data/rinex",
+  "source_commit": "755e6379ae600e71980b6b20d846d6d35ca8a1aa",
+  "gpsWeek": 1316,
+  "towSeconds": 518400.0,
+  "rows_schema": [
+    "svid",
+    "C1_m",
+    "missing_doppler_0",
+    "test_Cn0_dBHz",
+    "missing_phase_null"
+  ],
+  "rows": [
+    [
+      3,
+      24767686.375,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      7,
+      24361933.475,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      8,
+      23407378.219,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      11,
+      20311445.258,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      19,
+      22613015.95,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      20,
+      21565852.19,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      24,
+      22276378.821,
+      0.0,
+      45.0,
+      null
+    ],
+    [
+      28,
+      21543408.487,
+      0.0,
+      45.0,
+      null
+    ]
+  ],
+  "approx_ecef_m": [
+    -3976219.5082,
+    3382372.5671,
+    3652512.9849
+  ],
+  "approx_llh": [
+    35.160875039,
+    139.613837253,
+    70.1535
+  ],
+  "reference_limit": "RINEX approximate header coordinates; regression tolerance30m. No surveyed phone accuracy claim.",
+  "native_regression_before_nav_import": [
+    35.160874455,
+    139.613828329,
+    70.4878
+  ],
+  "known_omissions": "Archive C/N0 and Doppler unavailable; fixed45dBHz for weighting,0Doppler,NaNphase. Solver uses measured C1 and broadcast ephemerides.",
+  "navigation_sha256": "eb26dce205b59269147035be49db481d38dc51bb8601dac6e84c0c868bb8094a",
+  "source_observation_sha256": "8474af556633e9c03293a8fb1e2c1f55180b42336b17574a84fda06eb6a02f9e",
+  "test_only": true
+}
